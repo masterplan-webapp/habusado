@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { Instagram, Newspaper } from "lucide-react";
 import { CookiePreferencesTrigger } from "@/components/legal/CookieConsentManager";
 import { PixSupportBox } from "@/components/ui/PixSupportBox";
@@ -145,6 +146,27 @@ export function Footer() {
             <CookiePreferencesTrigger />
             <span>ESC para saída rápida</span>
           </div>
+        </div>
+
+        <div className="mt-5 flex items-center justify-center border-t border-[#1E3A52]/60 pt-5 text-xs text-[#94A3B8]">
+          <a
+            href="https://masterplanai.com.br"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="MasterPlan Digital Performance"
+            className="inline-flex items-center gap-2 transition-colors hover:text-white"
+          >
+            <span>Feito com</span>
+            <span aria-hidden="true">❤️</span>
+            <Image
+              src="/images/masterplan-logo.png"
+              alt="Logo MasterPlan"
+              width={18}
+              height={18}
+              className="h-[18px] w-[18px] rounded-[4px]"
+            />
+            <span className="font-semibold text-[#E2E8F0]">MasterPlan</span>
+          </a>
         </div>
       </div>
     </footer>
