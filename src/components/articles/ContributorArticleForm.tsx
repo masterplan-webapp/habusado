@@ -145,11 +145,9 @@ export function ContributorArticleForm() {
     event.preventDefault();
     setFeedback("");
 
-    if (!authorName.trim() || !authorEmail.trim() || !authorCredentials.trim()) {
+    if (!authorName.trim() || !authorEmail.trim()) {
       setStatus("error");
-      setFeedback(
-        "Preencha seu nome, e-mail de contato e qualificação ou registro profissional."
-      );
+      setFeedback("Preencha seu nome e e-mail de contato editorial.");
       return;
     }
 
@@ -383,18 +381,21 @@ export function ContributorArticleForm() {
             htmlFor="contrib-credentials"
             className="mb-1.5 block text-xs font-medium text-[#CBD5E1]"
           >
-            Qualificação ou registro profissional *
+            Qualificação ou registro profissional (opcional)
           </label>
           <input
             id="contrib-credentials"
             type="text"
-            required
             value={authorCredentials}
             onChange={(e) => setAuthorCredentials(e.target.value)}
-            placeholder="Ex.: CRP 06/123456, OAB/SP 123456, Mestre em Psicologia Clínica"
+            placeholder="Ex.: CRP 06/123456, OAB/SP 123456, Escritor, ou deixe em branco"
             disabled={status === "submitting"}
             className={INPUT_CLASS}
           />
+          <p className="mt-1 text-xs text-[#94A3B8]">
+            Se você não é profissional com registro de classe, pode deixar em
+            branco ou descrever sua área ou relação com o tema.
+          </p>
         </div>
 
         <div>

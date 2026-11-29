@@ -126,23 +126,6 @@ export async function POST(request: Request) {
     );
   }
 
-  if (authorCredentials.length < 3) {
-    return NextResponse.json(
-      {
-        error:
-          "Informe sua qualificação ou registro profissional (por exemplo, CRP, OAB, CRM ou titulação acadêmica).",
-      },
-      { status: 400 }
-    );
-  }
-
-  if (authorBio.length < 15) {
-    return NextResponse.json(
-      { error: "Escreva uma breve apresentação profissional (mínimo de 15 caracteres)." },
-      { status: 400 }
-    );
-  }
-
   if (title.length < 8) {
     return NextResponse.json(
       { error: "Informe um título claro para o artigo." },

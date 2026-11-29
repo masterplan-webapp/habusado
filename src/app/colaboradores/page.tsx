@@ -9,7 +9,8 @@ export const metadata: Metadata = {
 };
 
 const GUIDELINES = [
-  "Quem pode contribuir: psicólogos, advogados, médicos, terapeutas, pesquisadores e escritores com formação ou experiência comprovada no tema.",
+  "Quem pode contribuir: psicólogos, advogados, médicos, terapeutas, pesquisadores e colaboradores independentes com textos relevantes e bem fundamentados sobre o tema.",
+  "Não é obrigatório ter registro profissional (CRP, OAB ou CRM) para enviar uma proposta; o campo de credenciais é opcional.",
   "Todo texto passa por revisão editorial antes de ser publicado para garantir clareza, respeito e alinhamento ao tom acolhedor do portal.",
   "Os artigos devem ter caráter educativo e geral, sem diagnósticos individuais e sem exposição de casos reais identificáveis.",
   "Seu e-mail é usado apenas pela curadoria para retorno editorial e nunca aparece publicamente na página do artigo.",
