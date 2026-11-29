@@ -158,6 +158,7 @@ export function Footer() {
           >
             <span>Feito com</span>
             <span aria-hidden="true">❤️</span>
+            <span>por</span>
             <Image
               src="/images/masterplan-logo.png"
               alt="Logo MasterPlan"
