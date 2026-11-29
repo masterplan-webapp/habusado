@@ -5,7 +5,7 @@ import { ContributorArticleForm } from "@/components/articles/ContributorArticle
 export const metadata: Metadata = {
   title: "Escrever Artigos",
   description:
-    "Envie artigos informativos para a curadoria editorial do Homem Abusado. Espaço aberto a psicólogos, advogados, médicos, terapeutas e pesquisadores.",
+    "Envie artigos informativos para a curadoria editorial do Homem Abusado. Espaço aberto a profissionais, pesquisadores e colaboradores independentes.",
 };
 
 const GUIDELINES = [
@@ -24,15 +24,16 @@ export default function ColaboradoresPage() {
           <div className="max-w-3xl">
             <div className="mb-3 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-[#2DD4BF]">
               <PenLine className="h-4 w-4" aria-hidden="true" />
-              <span>Colaboradores Qualificados</span>
+              <span>Colaboração Editorial</span>
             </div>
             <h1 className="text-3xl font-semibold text-white sm:text-4xl">
-              Compartilhe conhecimento qualificado com quem precisa de clareza
+              Escreva um artigo para quem precisa de clareza
             </h1>
             <p className="mt-4 text-base leading-relaxed text-[#CBD5E1]">
-              Convidamos especialistas em saúde mental, Direito de Família,
-              paternidade e proteção emocional a enviar artigos objetivos para a
-              nossa biblioteca editorial.
+              Convidamos profissionais, pesquisadores e colaboradores com
+              repertório ou experiência no tema a enviar textos objetivos sobre
+              saúde emocional, relações abusivas, paternidade e reconstrução
+              para a nossa biblioteca editorial.
             </p>
           </div>
         </div>

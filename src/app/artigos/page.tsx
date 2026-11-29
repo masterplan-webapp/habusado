@@ -48,11 +48,12 @@ export default async function ArtigosPage() {
               <span>Colaboração Editorial</span>
             </div>
             <h2 className="text-lg font-semibold text-white sm:text-xl">
-              Você é profissional ou pesquisador da área?
+              Quer contribuir com um artigo?
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-[#CBD5E1]">
-              Psicólogos, advogados, médicos, terapeutas e pesquisadores podem
-              enviar textos informativos para nossa curadoria editorial.
+              Profissionais, pesquisadores e colaboradores com repertório ou
+              vivência no tema podem enviar textos informativos para nossa
+              curadoria editorial.
             </p>
           </div>
 
