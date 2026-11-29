@@ -46,10 +46,10 @@ export default function PrivacidadePage() {
               LGPD, remoção de conteúdo ou dúvidas sobre privacidade, entre em
               contato pelo e-mail{" "}
               <a
-                href="mailto:masterplan-webapp@gmail.com"
+                href="mailto:masterplan.webapp@gmail.com"
                 className="text-[#2DD4BF] underline underline-offset-4 hover:text-white"
               >
-                masterplan-webapp@gmail.com
+                masterplan.webapp@gmail.com
               </a>
               .
             </p>
@@ -163,10 +163,10 @@ export default function PrivacidadePage() {
               descadastramento da newsletter ou revogação de consentimento.
               Basta enviar uma mensagem para{" "}
               <a
-                href="mailto:masterplan-webapp@gmail.com"
+                href="mailto:masterplan.webapp@gmail.com"
                 className="text-[#2DD4BF] underline underline-offset-4 hover:text-white"
               >
-                masterplan-webapp@gmail.com
+                masterplan.webapp@gmail.com
               </a>
               .
             </p>

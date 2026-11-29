@@ -38,7 +38,7 @@ export async function GET(request: Request) {
   if (!email || !token || !verifyUnsubscribeToken(email, token)) {
     return renderHtmlPage(
       "Link de descadastro inválido",
-      "Não foi possível validar este link. Se quiser sair da newsletter, responda a qualquer e-mail recebido ou escreva para masterplan-webapp@gmail.com."
+      "Não foi possível validar este link. Se quiser sair da newsletter, responda a qualquer e-mail recebido ou escreva para masterplan.webapp@gmail.com."
     );
   }
 

@@ -106,10 +106,10 @@ export default function TermosPage() {
               . Caso deseje solicitar a retirada de um relato, perfil
               profissional ou artigo, escreva para{" "}
               <a
-                href="mailto:masterplan-webapp@gmail.com"
+                href="mailto:masterplan.webapp@gmail.com"
                 className="text-[#2DD4BF] underline underline-offset-4 hover:text-white"
               >
-                masterplan-webapp@gmail.com
+                masterplan.webapp@gmail.com
               </a>
               .
             </p>
