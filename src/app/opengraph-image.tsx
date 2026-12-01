@@ -25,23 +25,37 @@ export default function OpenGraphImage() {
           borderTop: "10px solid #015E57",
         }}
       >
-        <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            alignSelf: "flex-start",
+          }}
+        >
           <div
             style={{
-              fontSize: "48px",
+              display: "flex",
+              alignItems: "baseline",
+              fontSize: "56px",
               fontWeight: 700,
-              letterSpacing: "-0.03em",
+              lineHeight: 0.92,
+              letterSpacing: "-0.04em",
               color: "#FFFFFF",
             }}
           >
-            h/a
+            <span>h</span>
+            <span style={{ color: "#2DD4BF", margin: "0 1px" }}>/</span>
+            <span>a</span>
           </div>
           <div
             style={{
-              fontSize: "18px",
-              letterSpacing: "0.22em",
-              textTransform: "uppercase",
-              color: "#2DD4BF",
+              marginTop: "6px",
+              fontSize: "16px",
+              fontWeight: 600,
+              lineHeight: 1,
+              letterSpacing: "0.03em",
+              color: "#F1F5F9",
             }}
           >
             homem abusado
