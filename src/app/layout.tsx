@@ -40,6 +40,9 @@ export const metadata: Metadata = {
   publisher: "Homem Abusado",
   alternates: {
     canonical: "/",
+    types: {
+      "application/rss+xml": "/feed.xml",
+    },
   },
   openGraph: {
     type: "website",

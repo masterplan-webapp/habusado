@@ -15,6 +15,7 @@ export async function GET() {
     "> Hub brasileiro gratuito de informação qualificada, acolhimento sigiloso, ferramentas práticas e conexão com profissionais especializados para homens que vivem ou viveram relacionamentos abusivos.",
     "",
     `Site oficial: ${baseUrl}`,
+    `Feed RSS: ${baseUrl}/feed.xml`,
     "Idioma: pt-BR",
     "Newsletter original: https://homemabusado.substack.com",
     "Instagram oficial: https://www.instagram.com/bloghomemabusado/",

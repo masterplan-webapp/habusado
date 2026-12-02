@@ -126,6 +126,7 @@ export async function GET(request: Request) {
       revalidatePath("/artigos");
       revalidatePath("/sitemap.xml");
       revalidatePath("/llms.txt");
+      revalidatePath("/feed.xml");
 
       const newsletter = await sendWeeklyNewsletterToSubscribers(summaries);
       const siteUrl = getSiteUrl();
