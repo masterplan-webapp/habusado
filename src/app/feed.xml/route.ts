@@ -139,7 +139,8 @@ export async function GET(request: Request) {
     const pubDate = new Date(meta.publishedAt).toUTCString();
 
     const bodyHtml = full ? markdownToHtml(full.content) : `<p>${meta.excerpt}</p>`;
-    const fullHtml = `${bodyHtml}
+    const fullHtml = `<figure><img src="${escapeXml(coverUrl)}" alt="${escapeXml(meta.title)}" /></figure>
+${bodyHtml}
 <hr />
 <p><em>Publicado originalmente em <a href="${articleUrl}">Homem Abusado</a>. Acesse também o <a href="${baseUrl}/haroldo">H.Aroldo</a> e o <a href="${baseUrl}/termometro">Termômetro de Sinais</a> gratuitamente.</em></p>`;
 
@@ -152,6 +153,7 @@ export async function GET(request: Request) {
       <category><![CDATA[${escapeCdata(meta.category)}]]></category>
       <description><![CDATA[${escapeCdata(meta.excerpt)}]]></description>
       <enclosure url="${escapeXml(coverUrl)}" length="0" type="image/png" />
+      <media:content url="${escapeXml(coverUrl)}" medium="image" type="image/png" />
       <content:encoded><![CDATA[${escapeCdata(fullHtml)}]]></content:encoded>
     </item>`);
   }
@@ -165,7 +167,7 @@ export async function GET(request: Request) {
     : `${baseUrl}/feed.xml`;
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:atom="http://www.w3.org/2005/Atom">
+<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/">
   <channel>
     <title>Homem Abusado</title>
     <link>${escapeXml(baseUrl)}</link>
