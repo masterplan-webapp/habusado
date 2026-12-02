@@ -4,6 +4,7 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
+import { HaroldoFloatingWidget } from "@/components/haroldo/HaroldoFloatingWidget";
 import { CookieConsentManager } from "@/components/legal/CookieConsentManager";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { getSiteUrl } from "@/lib/site-url";
@@ -138,6 +139,7 @@ export default function RootLayout({
           {children}
         </main>
         <Footer />
+        <HaroldoFloatingWidget />
         <CookieConsentManager />
       </body>
     </html>
