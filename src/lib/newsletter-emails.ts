@@ -2,6 +2,11 @@ import crypto from "node:crypto";
 import { sendEmailSafe } from "@/lib/resend";
 import { getSiteUrl } from "@/lib/site-url";
 import { getSupabaseAdminClient } from "@/lib/supabase-admin";
+import {
+  renderEmailArticleCard,
+  renderEmailButton,
+  renderEmailLayout,
+} from "@/lib/email-template";
 import type { ArticleMeta } from "@/lib/types";
 
 export interface NewsletterArticleSummary {
@@ -10,15 +15,6 @@ export interface NewsletterArticleSummary {
   excerpt: string;
   category: string;
   readTime?: string;
-}
-
-function escapeHtml(value: string): string {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#39;");
 }
 
 function getUnsubscribeSecret(): string {
@@ -64,57 +60,61 @@ export function buildWelcomeDigestHtml(
   const recentArticles = articles.slice(0, 5);
 
   const articlesHtml = recentArticles
-    .map((article) => {
-      const articleUrl = `${baseUrl}/artigos/${article.slug}`;
-      return `
-        <div style="margin: 0 0 18px 0; padding: 16px; border: 1px solid #E2E8F0; border-radius: 10px; background: #F8FAFC;">
-          <p style="margin: 0 0 6px 0; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: #015E57;">
-            ${escapeHtml(article.category)} · ${escapeHtml(article.readTime)}
-          </p>
-          <h3 style="margin: 0 0 8px 0; font-size: 16px; line-height: 1.35; color: #021729;">
-            <a href="${articleUrl}" style="color: #021729; text-decoration: none;">${escapeHtml(article.title)}</a>
-          </h3>
-          <p style="margin: 0 0 10px 0; font-size: 14px; line-height: 1.6; color: #334155;">
-            ${escapeHtml(article.excerpt)}
-          </p>
-          <a href="${articleUrl}" style="font-size: 13px; font-weight: 600; color: #015E57; text-decoration: underline;">
-            Ler artigo completo
-          </a>
-        </div>
-      `;
-    })
+    .map((article) =>
+      renderEmailArticleCard({
+        title: article.title,
+        href: `${baseUrl}/artigos/${article.slug}`,
+        excerpt: article.excerpt,
+        category: article.category,
+        readTime: article.readTime,
+      })
+    )
     .join("");
 
-  return `
-    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif; color: #021729; line-height: 1.65; max-width: 600px; margin: 0 auto; padding: 24px 16px;">
-      <p style="margin: 0 0 6px 0; font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #015E57;">
-        h/a homem abusado
-      </p>
-      <h1 style="margin: 0 0 16px 0; font-size: 22px; line-height: 1.3; color: #021729;">
-        Inscrição confirmada na newsletter
-      </h1>
-      <p style="margin: 0 0 14px 0; font-size: 15px; color: #1E293B;">
-        Olá. Seu e-mail foi cadastrado de forma discreta. Toda terça-feira às 10h (horário de Brasília), você receberá o novo artigo publicado no portal.
-      </p>
-      <p style="margin: 0 0 20px 0; font-size: 15px; color: #1E293B;">
-        Para começar, reunimos abaixo um resumo dos textos mais recentes já disponíveis:
-      </p>
-      ${articlesHtml}
-      <div style="margin: 24px 0; padding: 16px; border-radius: 10px; background: #021729; color: #FFFFFF;">
-        <p style="margin: 0 0 10px 0; font-size: 14px; color: #CBD5E1;">
-          Se precisar organizar seus pensamentos agora, você também pode usar as ferramentas gratuitas e sigilosas do portal:
-        </p>
-        <p style="margin: 0; font-size: 14px;">
-          <a href="${baseUrl}/haroldo" style="color: #2DD4BF; font-weight: 600; text-decoration: underline; margin-right: 16px;">Conversar com o H.Aroldo</a>
-          <a href="${baseUrl}/termometro" style="color: #2DD4BF; font-weight: 600; text-decoration: underline;">Termômetro de Sinais</a>
-        </p>
-      </div>
-      <p style="margin: 20px 0 0 0; font-size: 12px; color: #64748B;">
-        Este e-mail foi enviado porque você se inscreveu em ${escapeHtml(baseUrl)}. Se preferir não receber novas mensagens, clique em
-        <a href="${unsubscribeUrl}" style="color: #015E57; text-decoration: underline;">cancelar inscrição</a>.
-      </p>
-    </div>
+  const supportCalloutHtml = `
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin: 22px 0 6px 0; background-color: #021729; border: 1px solid #1E3A52; border-radius: 10px;">
+      <tr>
+        <td style="padding: 18px 20px;">
+          <p style="margin: 0 0 8px 0; font-size: 14px; font-weight: 600; color: #FFFFFF;">
+            Ferramentas gratuitas e sigilosas
+          </p>
+          <p style="margin: 0 0 16px 0; font-size: 14px; line-height: 1.6; color: #CBD5E1;">
+            Se precisar organizar seus pensamentos hoje, você pode conversar em modo efêmero com o H.Aroldo ou responder ao Termômetro de Sinais.
+          </p>
+          <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+            <tr>
+              <td style="padding: 0 10px 8px 0;">
+                ${renderEmailButton({
+                  href: `${baseUrl}/haroldo`,
+                  label: "Conversar com o H.Aroldo",
+                  variant: "primary",
+                })}
+              </td>
+              <td style="padding: 0 0 8px 0;">
+                ${renderEmailButton({
+                  href: `${baseUrl}/termometro`,
+                  label: "Termômetro de Sinais",
+                  variant: "secondary",
+                })}
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
   `;
+
+  return renderEmailLayout({
+    preheader:
+      "Inscrição confirmada. Veja os artigos mais recentes do portal Homem Abusado.",
+    eyebrow: "Newsletter",
+    title: "Inscrição confirmada",
+    intro:
+      "Olá. Seu e-mail foi cadastrado de forma discreta. Toda terça-feira às 10h (horário de Brasília), enviamos o novo artigo publicado no portal. Para começar, reunimos abaixo os textos mais recentes:",
+    bodyHtml: `${articlesHtml}${supportCalloutHtml}`,
+    unsubscribeUrl,
+    footerNote: `Este e-mail foi enviado porque você se inscreveu em ${baseUrl}.`,
+  });
 }
 
 export function buildWeeklyArticleEmailHtml(
@@ -125,40 +125,48 @@ export function buildWeeklyArticleEmailHtml(
   const articleUrl = `${baseUrl}/artigos/${article.slug}`;
   const unsubscribeUrl = buildUnsubscribeUrl(recipientEmail);
 
-  return `
-    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif; color: #021729; line-height: 1.65; max-width: 600px; margin: 0 auto; padding: 24px 16px;">
-      <p style="margin: 0 0 6px 0; font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #015E57;">
-        h/a homem abusado · Edição semanal
-      </p>
-      <p style="margin: 0 0 8px 0; font-size: 12px; font-weight: 600; color: #475569;">
-        ${escapeHtml(article.category)}${article.readTime ? ` · ${escapeHtml(article.readTime)}` : ""}
-      </p>
-      <h1 style="margin: 0 0 14px 0; font-size: 23px; line-height: 1.3; color: #021729;">
-        ${escapeHtml(article.title)}
-      </h1>
-      <p style="margin: 0 0 22px 0; font-size: 15px; color: #1E293B;">
-        ${escapeHtml(article.excerpt)}
-      </p>
-      <p style="margin: 0 0 26px 0;">
-        <a href="${articleUrl}" style="display: inline-block; padding: 12px 20px; background: #015E57; color: #FFFFFF; border-radius: 8px; font-size: 14px; font-weight: 600; text-decoration: none;">
-          Ler artigo completo no site
-        </a>
-      </p>
-      <p style="margin: 0 0 18px 0; font-size: 13px; color: #475569;">
-        Precisa conversar em sigilo? O <a href="${baseUrl}/haroldo" style="color: #015E57; text-decoration: underline;">H.Aroldo</a> está disponível gratuitamente a qualquer hora.
-      </p>
-      <hr style="border: none; border-top: 1px solid #E2E8F0; margin: 20px 0;" />
-      <p style="margin: 0; font-size: 12px; color: #64748B;">
-        Você recebeu esta edição porque assinou a newsletter do Homem Abusado. Para sair da lista com um clique, acesse
-        <a href="${unsubscribeUrl}" style="color: #015E57; text-decoration: underline;">cancelar inscrição</a>.
-      </p>
-    </div>
+  const articleCardHtml = renderEmailArticleCard({
+    title: article.title,
+    href: articleUrl,
+    excerpt: article.excerpt,
+    category: article.category,
+    readTime: article.readTime,
+  });
+
+  const haroldoNoteHtml = `
+    <p style="margin: 6px 0 0 0; font-size: 14px; line-height: 1.65; color: #CBD5E1;">
+      Se este tema mexeu com algo que você está vivendo agora, o <a href="${baseUrl}/haroldo" target="_blank" rel="noopener noreferrer" style="color: #2DD4BF; font-weight: 600; text-decoration: underline;">H.Aroldo</a> oferece escuta sigilosa e gratuita a qualquer hora.
+    </p>
   `;
+
+  return renderEmailLayout({
+    preheader: article.excerpt,
+    eyebrow: "Edição semanal",
+    title: article.title,
+    intro:
+      "O artigo desta terça-feira já está no ar. Leia com calma no seu ritmo.",
+    bodyHtml: `${articleCardHtml}${haroldoNoteHtml}`,
+    primaryCta: {
+      href: articleUrl,
+      label: "Ler artigo completo no site",
+    },
+    secondaryCta: {
+      href: `${baseUrl}/artigos`,
+      label: "Ver todos os artigos",
+    },
+    unsubscribeUrl,
+    footerNote:
+      "Você recebeu esta edição porque assinou a newsletter do Homem Abusado.",
+  });
 }
 
 export async function sendWeeklyNewsletterToSubscribers(
   articles: NewsletterArticleSummary[]
-): Promise<{ totalSubscribers: number; sentCount: number; failedCount: number }> {
+): Promise<{
+  totalSubscribers: number;
+  sentCount: number;
+  failedCount: number;
+}> {
   const supabase = getSupabaseAdminClient();
   if (!supabase || articles.length === 0) {
     return { totalSubscribers: 0, sentCount: 0, failedCount: 0 };

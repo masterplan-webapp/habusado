@@ -2,20 +2,17 @@ import { NextResponse } from "next/server";
 import { moderateCommunityText } from "@/lib/moderation";
 import { checkRateLimit, createRateLimitResponse } from "@/lib/rate-limit";
 import { notifyAdminSafe } from "@/lib/resend";
+import {
+  renderEmailKeyValueBox,
+  renderEmailLayout,
+  renderEmailQuoteBox,
+} from "@/lib/email-template";
+import { getSiteUrl } from "@/lib/site-url";
 import { getSupabaseAdminClient } from "@/lib/supabase-admin";
 import { getSupabaseClient } from "@/lib/supabase";
 
 const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-function escapeHtml(value: string): string {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#39;");
-}
 
 export async function POST(request: Request) {
   const rate = checkRateLimit(request, {
@@ -118,17 +115,28 @@ export async function POST(request: Request) {
     persisted = true;
   }
 
+  const siteUrl = getSiteUrl();
+
   await notifyAdminSafe(
     `[Homem Abusado] Nova mensagem de apoio pendente`,
-    `
-      <h2>Nova mensagem de apoio enviada para moderação</h2>
-      <p><strong>ID do relato:</strong> ${escapeHtml(testimonialId)}</p>
-      <p><strong>Pseudônimo:</strong> ${escapeHtml(pseudonym)}</p>
-      <p><strong>Mensagem:</strong></p>
-      <p style="white-space: pre-wrap;">${escapeHtml(content)}</p>
-      <hr />
-      <p>Revise antes de aprovar a publicação na tabela testimonial_replies.</p>
-    `
+    renderEmailLayout({
+      preheader: `Nova mensagem de apoio enviada por ${pseudonym} aguardando revisão.`,
+      eyebrow: "Moderação de Respostas",
+      title: "Nova mensagem de apoio enviada",
+      intro:
+        "Uma nova resposta de apoio passou pela triagem inicial e aguarda aprovação antes de aparecer no mural.",
+      bodyHtml:
+        renderEmailKeyValueBox([
+          { label: "Pseudônimo", value: pseudonym },
+          { label: "ID do relato", value: testimonialId },
+        ]) + renderEmailQuoteBox("Mensagem de apoio", content),
+      primaryCta: {
+        href: `${siteUrl}/admin`,
+        label: "Revisar no painel /admin",
+      },
+      footerNote:
+        "Notificação interna de moderação de respostas do portal Homem Abusado.",
+    })
   );
 
   return NextResponse.json(

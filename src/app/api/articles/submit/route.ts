@@ -4,6 +4,12 @@ import { checkRateLimit, createRateLimitResponse } from "@/lib/rate-limit";
 import { getSupabaseAdminClient } from "@/lib/supabase-admin";
 import { getSupabaseClient } from "@/lib/supabase";
 import { notifyAdminSafe } from "@/lib/resend";
+import {
+  renderEmailKeyValueBox,
+  renderEmailLayout,
+  renderEmailQuoteBox,
+} from "@/lib/email-template";
+import { getSiteUrl } from "@/lib/site-url";
 import type { ArticleCategory } from "@/lib/types";
 
 export const runtime = "nodejs";
@@ -219,19 +225,34 @@ export async function POST(request: Request) {
     storedInSupabase = true;
   }
 
+  const siteUrl = getSiteUrl();
+
   await notifyAdminSafe(
     `Novo artigo enviado por colaborador: ${title}`,
-    `
-      <div style="font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif; color: #021729; line-height: 1.6;">
-        <h2>Novo artigo na fila editorial</h2>
-        <p><strong>Título:</strong> ${title}</p>
-        <p><strong>Categoria:</strong> ${category}</p>
-        <p><strong>Autor:</strong> ${authorName} (${authorCredentials})</p>
-        <p><strong>E-mail editorial:</strong> ${authorEmail}</p>
-        <p><strong>Resumo:</strong> ${excerpt}</p>
-        <p>Acesse o painel /admin para revisar, editar ou publicar.</p>
-      </div>
-    `
+    renderEmailLayout({
+      preheader: `Novo artigo enviado por ${authorName} aguardando revisão editorial.`,
+      eyebrow: "Colaboração Editorial",
+      title: "Novo artigo na fila editorial",
+      intro:
+        "Um colaborador enviou um artigo para revisão editorial. Confira o texto e as credenciais no painel antes de publicar.",
+      bodyHtml:
+        renderEmailKeyValueBox([
+          { label: "Autor", value: authorName },
+          { label: "E-mail interno", value: authorEmail },
+          {
+            label: "Credenciais",
+            value: authorCredentials || "Não informadas",
+          },
+          { label: "Categoria", value: category },
+          { label: "Título", value: title },
+        ]) + renderEmailQuoteBox("Resumo", excerpt),
+      primaryCta: {
+        href: `${siteUrl}/admin`,
+        label: "Revisar artigo no /admin",
+      },
+      footerNote:
+        "Notificação interna da fila editorial do portal Homem Abusado.",
+    })
   );
 
   return NextResponse.json(

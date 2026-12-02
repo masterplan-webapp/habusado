@@ -2,6 +2,12 @@ import { NextResponse } from "next/server";
 import { SEED_PROFESSIONALS } from "@/data/seed-professionals";
 import { checkRateLimit, createRateLimitResponse } from "@/lib/rate-limit";
 import { notifyAdminSafe } from "@/lib/resend";
+import {
+  renderEmailKeyValueBox,
+  renderEmailLayout,
+  renderEmailQuoteBox,
+} from "@/lib/email-template";
+import { getSiteUrl } from "@/lib/site-url";
 import { getSupabaseAdminClient } from "@/lib/supabase-admin";
 import { getSupabaseClient } from "@/lib/supabase";
 import type { Professional, ProfessionalSpecialty } from "@/lib/types";
@@ -12,15 +18,6 @@ const VALID_SPECIALTIES: ProfessionalSpecialty[] = [
   "Psiquiatria",
   "Terapia",
 ];
-
-function escapeHtml(value: string): string {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#39;");
-}
 
 function normalizeContactUrl(raw: string): string | null {
   const value = raw.trim();
@@ -209,22 +206,35 @@ export async function POST(request: Request) {
     persisted = true;
   }
 
+  const siteUrl = getSiteUrl();
+  const profileRows = [
+    { label: "Nome", value: name },
+    { label: "Especialidade", value: specialty },
+    { label: "Registro", value: licenseNumber },
+    { label: "Localidade", value: `${city} / ${state}` },
+    { label: "Atendimento online", value: isOnline ? "Sim" : "Não" },
+    { label: "Contato", value: contactUrl },
+    ...(photoUrl ? [{ label: "Foto", value: photoUrl }] : []),
+  ];
+
   await notifyAdminSafe(
     `[Homem Abusado] Novo cadastro de profissional: ${name} (${specialty})`,
-    `
-      <h2>Novo cadastro na Rede de Profissionais</h2>
-      <p><strong>Nome:</strong> ${escapeHtml(name)}</p>
-      <p><strong>Especialidade:</strong> ${escapeHtml(specialty)}</p>
-      <p><strong>Registro:</strong> ${escapeHtml(licenseNumber)}</p>
-      <p><strong>Localidade:</strong> ${escapeHtml(city)} / ${escapeHtml(state)}</p>
-      <p><strong>Atendimento online:</strong> ${isOnline ? "Sim" : "Não"}</p>
-      <p><strong>Contato:</strong> ${escapeHtml(contactUrl)}</p>
-      ${photoUrl ? `<p><strong>Foto:</strong> ${escapeHtml(photoUrl)}</p>` : ""}
-      <p><strong>Apresentação:</strong></p>
-      <p style="white-space: pre-wrap;">${escapeHtml(bio)}</p>
-      <hr />
-      <p>Verifique manualmente o registro profissional antes de aprovar a publicação no Supabase.</p>
-    `
+    renderEmailLayout({
+      preheader: `Novo cadastro profissional pendente: ${name} (${specialty})`,
+      eyebrow: "Rede de Profissionais",
+      title: "Novo cadastro na Rede de Profissionais",
+      intro:
+        "Um especialista solicitou inclusão na rede. Verifique manualmente o número de registro antes de aprovar o perfil.",
+      bodyHtml:
+        renderEmailKeyValueBox(profileRows) +
+        renderEmailQuoteBox("Apresentação", bio),
+      primaryCta: {
+        href: `${siteUrl}/admin`,
+        label: "Validar no painel /admin",
+      },
+      footerNote:
+        "Notificação interna de verificação de credenciais do portal Homem Abusado.",
+    })
   );
 
   return NextResponse.json(

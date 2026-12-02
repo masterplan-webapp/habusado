@@ -10,6 +10,12 @@ import {
 import { getSupabaseAdminClient } from "@/lib/supabase-admin";
 import { notifyAdminSafe } from "@/lib/resend";
 import {
+  renderEmailArticleCard,
+  renderEmailKeyValueBox,
+  renderEmailLayout,
+} from "@/lib/email-template";
+import { getSiteUrl } from "@/lib/site-url";
+import {
   ANTI_AI_SYSTEM_PROMPT,
   sanitizeAntiAiTypography,
 } from "@/lib/anti-ai-guide";
@@ -122,17 +128,51 @@ export async function GET(request: Request) {
       revalidatePath("/llms.txt");
 
       const newsletter = await sendWeeklyNewsletterToSubscribers(summaries);
+      const siteUrl = getSiteUrl();
+      const firstArticle = summaries[0];
+      const articleCardsHtml = summaries
+        .map((item) =>
+          renderEmailArticleCard({
+            title: item.title,
+            href: `${siteUrl}/artigos/${item.slug}`,
+            excerpt: item.excerpt,
+            category: item.category,
+            readTime: item.readTime,
+          })
+        )
+        .join("");
 
       await notifyAdminSafe(
         `Publicação semanal automática: ${titles.length} artigo(s) no ar`,
-        `
-          <div style="font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif; color: #021729; line-height: 1.6;">
-            <h2>Artigos agendados publicados</h2>
-            <p>Os seguintes artigos agendados entraram no ar automaticamente:</p>
-            <ul>${titles.map((t) => `<li>${t}</li>`).join("")}</ul>
-            <p>Newsletter enviada: ${newsletter.sentCount} de ${newsletter.totalSubscribers} assinantes ativos.</p>
-          </div>
-        `
+        renderEmailLayout({
+          preheader: `${titles.length} artigo(s) agendado(s) publicado(s) automaticamente no portal.`,
+          eyebrow: "Publicação Automática",
+          title: "Artigos agendados publicados",
+          intro:
+            "Os artigos agendados no painel entraram no ar automaticamente e a newsletter semanal foi disparada.",
+          bodyHtml:
+            renderEmailKeyValueBox([
+              { label: "Título", value: titles.join(", ") },
+              {
+                label: "Categoria",
+                value: summaries.map((s) => s.category).join(", "),
+              },
+              {
+                label: "Newsletter enviada",
+                value: `${newsletter.sentCount} de ${newsletter.totalSubscribers} assinantes ativos`,
+              },
+            ]) + articleCardsHtml,
+          primaryCta: {
+            href: `${siteUrl}/artigos/${firstArticle.slug}`,
+            label: "Ver artigo no site",
+          },
+          secondaryCta: {
+            href: `${siteUrl}/admin`,
+            label: "Abrir painel /admin",
+          },
+          footerNote:
+            "Notificação interna do agendamento semanal do portal Homem Abusado.",
+        })
       );
 
       return NextResponse.json(
@@ -171,17 +211,48 @@ export async function GET(request: Request) {
     }));
 
     const newsletter = await sendWeeklyNewsletterToSubscribers(summaries);
+    const siteUrl = getSiteUrl();
+    const firstArticle = summaries[0];
+    const articleCardsHtml = summaries
+      .map((item) =>
+        renderEmailArticleCard({
+          title: item.title,
+          href: `${siteUrl}/artigos/${item.slug}`,
+          excerpt: item.excerpt,
+          category: item.category,
+          readTime: item.readTime,
+        })
+      )
+      .join("");
 
     await notifyAdminSafe(
-      `Artigo semanal da série no ar: ${summaries[0].title}`,
-      `
-        <div style="font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif; color: #021729; line-height: 1.6;">
-          <h2>Artigo semanal liberado automaticamente</h2>
-          <p><strong>Título:</strong> ${summaries[0].title}</p>
-          <p><strong>Categoria:</strong> ${summaries[0].category}</p>
-          <p>Newsletter enviada: ${newsletter.sentCount} de ${newsletter.totalSubscribers} assinantes ativos.</p>
-        </div>
-      `
+      `Artigo semanal da série no ar: ${firstArticle.title}`,
+      renderEmailLayout({
+        preheader: `Artigo semanal da série liberado: ${firstArticle.title}`,
+        eyebrow: "Série Semanal",
+        title: "Artigo semanal liberado automaticamente",
+        intro:
+          "O novo artigo programado da série semanal entrou no ar e foi enviado aos assinantes ativos.",
+        bodyHtml:
+          renderEmailKeyValueBox([
+            { label: "Título", value: firstArticle.title },
+            { label: "Categoria", value: firstArticle.category },
+            {
+              label: "Newsletter enviada",
+              value: `${newsletter.sentCount} de ${newsletter.totalSubscribers} assinantes ativos`,
+            },
+          ]) + articleCardsHtml,
+        primaryCta: {
+          href: `${siteUrl}/artigos/${firstArticle.slug}`,
+          label: "Ver artigo no site",
+        },
+        secondaryCta: {
+          href: `${siteUrl}/admin`,
+          label: "Abrir painel /admin",
+        },
+        footerNote:
+          "Notificação interna da série semanal do portal Homem Abusado.",
+      })
     );
 
     return NextResponse.json(
@@ -311,18 +382,43 @@ Retorne APENAS JSON válido com as chaves:
                   },
                 ]);
 
+                const siteUrl = getSiteUrl();
+
                 await notifyAdminSafe(
                   `Novo artigo semanal publicado automaticamente: ${title}`,
-                  `
-                    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif; color: #021729; line-height: 1.6;">
-                      <h2>Publicação semanal gerada e publicada</h2>
-                      <p><strong>Título:</strong> ${title}</p>
-                      <p><strong>Categoria:</strong> ${category}</p>
-                      <p><strong>Slug:</strong> /artigos/${slug}</p>
-                      <p>Newsletter enviada: ${newsletter.sentCount} de ${newsletter.totalSubscribers} assinantes ativos.</p>
-                      <p>Você pode revisar ou editar o texto quando quiser no painel /admin.</p>
-                    </div>
-                  `
+                  renderEmailLayout({
+                    preheader: `Novo artigo semanal publicado: ${title}`,
+                    eyebrow: "Publicação Automática",
+                    title: "Publicação semanal gerada e publicada",
+                    intro:
+                      "Um novo artigo da fila editorial foi gerado, publicado no portal e enviado para a newsletter. Você pode revisar ou ajustar o texto no painel quando quiser.",
+                    bodyHtml:
+                      renderEmailKeyValueBox([
+                        { label: "Título", value: title },
+                        { label: "Categoria", value: category },
+                        {
+                          label: "Newsletter enviada",
+                          value: `${newsletter.sentCount} de ${newsletter.totalSubscribers} assinantes ativos`,
+                        },
+                      ]) +
+                      renderEmailArticleCard({
+                        title,
+                        href: `${siteUrl}/artigos/${slug}`,
+                        excerpt,
+                        category,
+                        readTime,
+                      }),
+                    primaryCta: {
+                      href: `${siteUrl}/artigos/${slug}`,
+                      label: "Ver artigo no site",
+                    },
+                    secondaryCta: {
+                      href: `${siteUrl}/admin`,
+                      label: "Abrir painel /admin",
+                    },
+                    footerNote:
+                      "Notificação interna da publicação semanal automática do portal Homem Abusado.",
+                  })
                 );
 
                 return NextResponse.json(

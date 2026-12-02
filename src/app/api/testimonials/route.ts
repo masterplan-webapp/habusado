@@ -3,18 +3,15 @@ import { SEED_TESTIMONIALS } from "@/data/seed-testimonials";
 import { moderateCommunityText } from "@/lib/moderation";
 import { checkRateLimit, createRateLimitResponse } from "@/lib/rate-limit";
 import { notifyAdminSafe } from "@/lib/resend";
+import {
+  renderEmailKeyValueBox,
+  renderEmailLayout,
+  renderEmailQuoteBox,
+} from "@/lib/email-template";
+import { getSiteUrl } from "@/lib/site-url";
 import { getSupabaseAdminClient } from "@/lib/supabase-admin";
 import { getSupabaseClient } from "@/lib/supabase";
 import type { Testimonial, TestimonialReply } from "@/lib/types";
-
-function escapeHtml(value: string): string {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#39;");
-}
 
 export async function GET() {
   const supabase = getSupabaseClient();
@@ -163,17 +160,28 @@ export async function POST(request: Request) {
     persisted = true;
   }
 
+  const siteUrl = getSiteUrl();
+
   await notifyAdminSafe(
     `[Homem Abusado] Novo relato pendente: ${title}`,
-    `
-      <h2>Novo relato enviado para moderação</h2>
-      <p><strong>Pseudônimo:</strong> ${escapeHtml(pseudonym)}</p>
-      <p><strong>Título:</strong> ${escapeHtml(title)}</p>
-      <p><strong>Relato:</strong></p>
-      <p style="white-space: pre-wrap;">${escapeHtml(content)}</p>
-      <hr />
-      <p>Revise nomes reais e dados identificáveis antes de aprovar a publicação no Supabase.</p>
-    `
+    renderEmailLayout({
+      preheader: `Novo relato anônimo aguardando moderação: ${title}`,
+      eyebrow: "Moderação de Relatos",
+      title: "Novo relato enviado para moderação",
+      intro:
+        "Um novo relato anônimo chegou ao mural. Revise nomes reais e dados identificáveis antes de aprovar a publicação.",
+      bodyHtml:
+        renderEmailKeyValueBox([
+          { label: "Pseudônimo", value: pseudonym },
+          { label: "Título", value: title },
+        ]) + renderEmailQuoteBox("Relato enviado", content),
+      primaryCta: {
+        href: `${siteUrl}/admin`,
+        label: "Revisar no painel /admin",
+      },
+      footerNote:
+        "Notificação interna de moderação do Mural de Relatos do portal Homem Abusado.",
+    })
   );
 
   return NextResponse.json(
