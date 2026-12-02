@@ -101,11 +101,32 @@ export async function GET(request: Request) {
   const baseUrl = getSiteUrl();
   const { searchParams } = new URL(request.url);
   const excludeSubstack = searchParams.get("exclude") === "substack";
+  const afterRaw = searchParams.get("after")?.trim() ?? "";
+
+  let afterTs: number | null = null;
+  if (afterRaw) {
+    const normalized = /^\d{4}-\d{2}-\d{2}$/.test(afterRaw)
+      ? `${afterRaw}T23:59:59-03:00`
+      : afterRaw;
+    const parsed = new Date(normalized).getTime();
+    if (Number.isFinite(parsed)) {
+      afterTs = parsed;
+    }
+  }
 
   const allArticles = await getAllArticles();
-  const filteredArticles = excludeSubstack
-    ? allArticles.filter((article) => !article.slug.startsWith("substack-"))
-    : allArticles;
+  const filteredArticles = allArticles.filter((article) => {
+    if (excludeSubstack && article.slug.startsWith("substack-")) {
+      return false;
+    }
+    if (afterTs !== null) {
+      const articleTs = new Date(article.publishedAt).getTime();
+      if (!Number.isFinite(articleTs) || articleTs <= afterTs) {
+        return false;
+      }
+    }
+    return true;
+  });
 
   const itemsXml: string[] = [];
 
@@ -135,8 +156,12 @@ export async function GET(request: Request) {
     </item>`);
   }
 
-  const selfUrl = excludeSubstack
-    ? `${baseUrl}/feed.xml?exclude=substack`
+  const selfParams = new URLSearchParams();
+  if (excludeSubstack) selfParams.set("exclude", "substack");
+  if (afterRaw && afterTs !== null) selfParams.set("after", afterRaw);
+  const selfQuery = selfParams.toString();
+  const selfUrl = selfQuery
+    ? `${baseUrl}/feed.xml?${selfQuery}`
     : `${baseUrl}/feed.xml`;
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
